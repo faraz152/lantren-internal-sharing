@@ -285,6 +285,34 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:fo
   .card-meta { margin-top: 9px; font-size: 7px; }
   .library-tabs { height: 39px; gap: 17px; }
 }
+
+/* Mobile home-screen install banner */
+.mobile-install-banner { display: none; position: sticky; z-index: 20; top: 0; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #d6e4d7; background: rgba(250, 253, 249, .98); box-shadow: 0 4px 14px rgba(33, 67, 42, .09); color: var(--ink); }
+.mobile-install-banner.is-visible { display: flex; }
+.mobile-install-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid #dbe9dc; border-radius: 10px; background: #fff; }
+.mobile-install-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mobile-install-copy { min-width: 0; flex: 1; }
+.mobile-install-copy strong { display: block; color: #284233; font-size: 12px; line-height: 1.3; }
+.mobile-install-copy > span:not(.mobile-install-help) { display: block; margin-top: 2px; color: #718176; font-size: 10px; line-height: 1.35; }
+.mobile-install-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 3px; }
+.mobile-install-actions .button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+.mobile-install-dismiss { display: grid; width: 28px; height: 32px; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #75867a; cursor: pointer; font-size: 20px; }
+.mobile-install-dismiss:hover { background: #edf4ed; }
+.mobile-install-help { display: block; padding-top: 7px; color: #52675a; font-size: 10px; line-height: 1.45; }
+html[data-theme="dark"] .mobile-install-banner { border-bottom-color: #34483a; background: rgba(24, 37, 29, .98); color: #eef5ee; }
+html[data-theme="dark"] .mobile-install-copy strong { color: #eaf4eb; }
+html[data-theme="dark"] .mobile-install-copy > span:not(.mobile-install-help),
+html[data-theme="dark"] .mobile-install-help { color: #b5c4b8; }
+html[data-theme="dark"] .mobile-install-icon { border-color: #3a5040; background: #fff; }
+html[data-theme="dark"] .mobile-install-dismiss { color: #b5c4b8; }
+html[data-theme="dark"] .mobile-install-dismiss:hover { background: #2b3c30; }
+@media (max-width: 760px) {
+  .has-mobile-install-banner #login-screen { min-height: calc(100svh - 56px); }
+  .mobile-install-banner.is-visible { flex-wrap: wrap; }
+  .mobile-install-help:not(.is-hidden) { flex-basis: 100%; }
+}
+@media (min-width: 761px) { .mobile-install-banner { display: none !important; } }
+
 @media (max-width: 380px) { .share-grid { grid-template-columns: 1fr; } .card-preview { height: 145px; } .pin-row { flex-direction: column; } .pin-row input { width: 100%; flex: initial; } .welcome-illustration { right: -25px; opacity: .5; } }
 
 /* Readability and long-note scrolling */

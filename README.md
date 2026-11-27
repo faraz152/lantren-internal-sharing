@@ -8,6 +8,10 @@ Lantern Share is an installable web app with its own name and lantern icon. On t
 
 The server must already be running; the startup task starts it at sign-in. This PWA uses the installed Edge runtime and the local server; no cloud account or public web service is involved. The older `install-windows-app.ps1` shortcut is available as a fallback. Run `uninstall-windows-app.ps1` to remove those shortcuts only; it does not uninstall the Edge PWA or remove share data.
 
+## Add Lantern Share on a phone
+
+Open the host's local address in the phone's browser while the phone is on the same Wi-Fi or wired network. On supported Android browsers, use **Install** in Lantern Share's top banner. Otherwise, use the browser menu and choose **Add to Home screen** or **Install app**. On iPhone, open the page in Safari, tap **Share**, choose **Add to Home Screen**, then tap **Add**. The home-screen icon opens the local web app; the host must still be running and reachable on the network. This does not download shared files or make the room work offline.
+
 ## Light and dark themes
 
 Use the sun/moon button in the login screen or app header. The preference is saved in that browser's local storage; new browsers default to the operating system's appearance setting. The PWA service worker passes requests through to the LAN server and does not cache shared content.

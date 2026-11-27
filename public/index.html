@@ -5,15 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f5f0">
   <meta name="description" content="Private sharing for the devices on your local network.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lantern Share">
   <title>Lantern Share — your devices, together</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/brand/lantern-mark-192.png">
   <link rel="apple-touch-icon" href="/brand/lantern-mark.png">
-  <link rel="stylesheet" href="/styles.css?v=11">
+  <link rel="stylesheet" href="/styles.css?v=12">
   <script src="/theme.js?v=1"></script>
-  <script src="/app.js?v=9" defer></script>
+  <script src="/app.js?v=10" defer></script>
 </head>
 <body>
+  <aside class="mobile-install-banner is-hidden" id="mobile-install-banner" aria-label="Add Lantern Share to your home screen">
+    <span class="mobile-install-icon" aria-hidden="true"><img src="/brand/lantern-mark-192.png" alt=""></span>
+    <div class="mobile-install-copy">
+      <strong id="mobile-install-title">Add Lantern Share to your home screen</strong>
+      <span id="mobile-install-message">Quick access like an app. This host must be on your network.</span>
+      <span class="mobile-install-help is-hidden" id="mobile-install-help" role="status"></span>
+    </div>
+    <div class="mobile-install-actions">
+      <button class="button button-green" id="mobile-install-action" type="button">How to add</button>
+      <button class="mobile-install-dismiss" id="mobile-install-dismiss" type="button" aria-label="Dismiss install suggestion">×</button>
+    </div>
+  </aside>
+
   <div class="login-screen" id="login-screen">
     <div class="login-card">
       <button class="theme-toggle login-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme"><span class="theme-icon" aria-hidden="true">☾</span></button>

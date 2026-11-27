@@ -9,7 +9,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-const state = { items: [], filter: 'all', search: '', oldestFirst: false, toastTimer: 0, refreshTimer: 0, queue: [], syncingHostId: '' };
+const state = { items: [], filter: 'all', search: '', oldestFirst: false, toastTimer: 0, refreshTimer: 0, queue: [], syncingHostId: '', installPrompt: null, installHelpOpen: false, installAppInstalled: false, installBannerDismissed: false };
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -49,6 +49,102 @@ function showToast(message) {
   toast.classList.add('is-visible');
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3000);
+}
+
+function updateMobileInstallBanner() {
+  const banner = $('#mobile-install-banner');
+  if (!banner) return;
+  const mobile = window.matchMedia('(max-width: 760px)').matches || Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let dismissed = state.installBannerDismissed;
+  try { dismissed = dismissed || sessionStorage.getItem('lantern-install-banner-dismissed') === '1'; } catch { /* Keep the banner available when storage is blocked. */ }
+  if (!mobile || standalone || dismissed || state.installAppInstalled) {
+    banner.classList.add('is-hidden');
+    banner.classList.remove('is-visible');
+    document.body.classList.remove('has-mobile-install-banner');
+    return;
+  }
+
+  const userAgent = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(userAgent);
+  const title = $('#mobile-install-title');
+  const message = $('#mobile-install-message');
+  const help = $('#mobile-install-help');
+  const action = $('#mobile-install-action');
+  if (state.installPrompt) {
+    title.textContent = 'Install Lantern Share';
+    message.textContent = 'Add a home-screen app for quick access. The host still needs to be on your network.';
+    action.textContent = 'Install';
+    help.textContent = '';
+    help.classList.add('is-hidden');
+    state.installHelpOpen = false;
+  } else if (isIOS) {
+    title.textContent = 'Add Lantern Share to your Home Screen';
+    message.textContent = 'Quick access like an app. The host still needs to be on your network.';
+    action.textContent = state.installHelpOpen ? 'Hide steps' : 'How to add';
+    help.textContent = 'In Safari, tap Share, choose “Add to Home Screen,” then tap Add.';
+    help.classList.toggle('is-hidden', !state.installHelpOpen);
+  } else if (isAndroid) {
+    title.textContent = 'Add Lantern Share to your home screen';
+    message.textContent = 'Quick access like an app. The host still needs to be on your network.';
+    action.textContent = state.installHelpOpen ? 'Hide steps' : 'How to add';
+    help.textContent = 'In Chrome, tap ⋮ and choose “Add to Home screen” or “Install app,” then confirm.';
+    help.classList.toggle('is-hidden', !state.installHelpOpen);
+  } else {
+    title.textContent = 'Add Lantern Share to your home screen';
+    message.textContent = 'Quick access like an app. The host still needs to be on your network.';
+    action.textContent = state.installHelpOpen ? 'Hide steps' : 'How to add';
+    help.textContent = 'Open your browser menu and choose “Add to Home Screen” or “Install app,” if available.';
+    help.classList.toggle('is-hidden', !state.installHelpOpen);
+  }
+  banner.classList.remove('is-hidden');
+  banner.classList.add('is-visible');
+  document.body.classList.add('has-mobile-install-banner');
+}
+
+function setupMobileInstallBanner() {
+  const action = $('#mobile-install-action');
+  const dismiss = $('#mobile-install-dismiss');
+  if (!action || !dismiss) return;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    state.installPrompt = event;
+    updateMobileInstallBanner();
+  });
+  window.addEventListener('appinstalled', () => {
+    state.installPrompt = null;
+    state.installAppInstalled = true;
+    $('#mobile-install-banner').classList.add('is-hidden');
+    $('#mobile-install-banner').classList.remove('is-visible');
+    document.body.classList.remove('has-mobile-install-banner');
+  });
+  action.addEventListener('click', async () => {
+    if (!state.installPrompt) {
+      state.installHelpOpen = !state.installHelpOpen;
+      updateMobileInstallBanner();
+      return;
+    }
+    const prompt = state.installPrompt;
+    state.installPrompt = null;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome !== 'accepted') state.installHelpOpen = true;
+    } catch {
+      state.installHelpOpen = true;
+    }
+    updateMobileInstallBanner();
+  });
+  dismiss.addEventListener('click', () => {
+    state.installBannerDismissed = true;
+    try { sessionStorage.setItem('lantern-install-banner-dismissed', '1'); } catch { /* Dismiss for this page view even if storage is blocked. */ }
+    $('#mobile-install-banner').classList.add('is-hidden');
+    $('#mobile-install-banner').classList.remove('is-visible');
+    document.body.classList.remove('has-mobile-install-banner');
+  });
+  window.addEventListener('resize', updateMobileInstallBanner, { passive: true });
+  updateMobileInstallBanner();
 }
 
 async function api(url, options = {}) {
@@ -698,6 +794,7 @@ function setTheme(theme, persist = true) {
 }
 
 function attachEvents() {
+  setupMobileInstallBanner();
   setTheme(document.documentElement.dataset.theme || 'light', false);
   $$('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => {
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
